@@ -3,218 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Packraft Dashboard</title>
+  <meta name="theme-color" content="#0b1220" />
+  <title>Nordic Packraft Planner</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="app-header">
     <div>
-      <p class="eyebrow">Packraft Dashboard</p>
-      <h1>Plan & log packraft trips</h1>
+      <p class="eyebrow">Expedition Mode</p>
+      <h1>Nordic Packraft Planner</h1>
     </div>
-    <nav class="main-nav">
-      <button class="nav-button is-active" data-section="trips">Trips</button>
-      <button class="nav-button" data-section="profiles">Profiles</button>
-      <button class="nav-button" data-section="about">Guide</button>
+    <nav class="tabs top-tabs">
+      <button class="tab is-active" data-tab="route">Route</button>
+      <button class="tab" data-tab="gear">Gear</button>
+      <button class="tab" data-tab="weather">Weather</button>
+      <button class="tab" data-tab="notes">Notes</button>
     </nav>
   </header>
 
   <main>
-    <section id="trips" class="section is-visible">
-      <div class="grid two">
-        <div class="card">
-          <h2>Create trip</h2>
-          <form id="trip-form">
-            <label>
-              Title
-              <input type="text" name="title" placeholder="Hardangervidda loop" required />
-            </label>
-            <label>
-              Area
-              <input type="text" name="area" placeholder="Finse, Hallingskarvet" required />
-            </label>
-            <label>
-              Date range
-              <input type="text" id="date-range" name="dateRange" placeholder="Select dates" required />
-            </label>
-            <div class="inline">
-              <label>
-                Days
-                <input type="number" name="days" readonly />
-              </label>
-              <label>
-                Nights
-                <input type="number" name="nights" readonly />
-              </label>
-            </div>
-            <button type="submit" class="primary">Add trip</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Trips</h2>
-          <ul id="trip-list" class="trip-list"></ul>
-        </div>
+    <section id="route" class="panel is-visible">
+      <div class="toolbar">
+        <button id="draw-route" class="primary">Draw route</button>
+        <button id="edit-route" class="ghost">Edit points</button>
+        <label class="file-input ghost">Import GPX <input type="file" id="gpx-import" accept=".gpx" /></label>
+        <button id="gpx-export" class="ghost">Export GPX</button>
       </div>
-
+      <div id="map"></div>
       <div class="card">
-        <div class="trip-header">
-          <div>
-            <h2 id="trip-title">Select a trip</h2>
-            <p id="trip-meta" class="muted"></p>
-          </div>
-          <button id="delete-trip" class="ghost">Delete trip</button>
-        </div>
-
-        <div class="tabs">
-          <button class="tab is-active" data-tab="gpx">GPX & Terrain</button>
-          <button class="tab" data-tab="participants">Participants</button>
-          <button class="tab" data-tab="packing">Packing</button>
-          <button class="tab" data-tab="weight">Weight</button>
-          <button class="tab" data-tab="weather">Weather</button>
-          <button class="tab" data-tab="notes">Notes</button>
-        </div>
-
-        <div id="gpx" class="tab-panel is-visible">
-          <div class="grid two">
-            <div>
-              <label class="file-input">
-                Upload GPX
-                <input type="file" id="gpx-upload" accept=".gpx" />
-              </label>
-              <div id="map" class="map"></div>
-            </div>
-            <div>
-              <div class="card inset">
-                <h3>Elevation profile</h3>
-                <canvas id="profile" width="600" height="240"></canvas>
-                <div class="profile-actions">
-                  <button id="snap-flat" class="ghost">Snap to flat sections</button>
-                  <button id="suggest-portages" class="ghost">Auto-suggest portages</button>
-                </div>
-                <div id="portage-stats" class="stats"></div>
-              </div>
-              <div class="card inset">
-                <h3>Suggested portages</h3>
-                <ul id="portage-list" class="list"></ul>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="participants" class="tab-panel">
-          <div class="grid two">
-            <div class="card inset">
-              <h3>Select participants</h3>
-              <div id="participant-options" class="pill-list"></div>
-            </div>
-            <div class="card inset">
-              <h3>Trip participants</h3>
-              <ul id="participant-list" class="list"></ul>
-            </div>
-          </div>
-        </div>
-
-        <div id="packing" class="tab-panel">
-          <div id="packing-tabs" class="tabs sub-tabs"></div>
-          <div id="packing-panel" class="packing-panel"></div>
-        </div>
-
-        <div id="weight" class="tab-panel">
-          <div id="weight-summary" class="grid two"></div>
-        </div>
-
-        <div id="weather" class="tab-panel">
-          <div class="grid two">
-            <div class="card inset">
-              <h3>Forecast location</h3>
-              <label>
-                Latitude
-                <input type="number" step="0.0001" id="weather-lat" placeholder="60.392" />
-              </label>
-              <label>
-                Longitude
-                <input type="number" step="0.0001" id="weather-lon" placeholder="7.998" />
-              </label>
-              <button id="fetch-weather" class="primary">Fetch forecast</button>
-              <p class="muted small">Powered by api.met.no (Yr). Provide coordinates near your route.</p>
-            </div>
-            <div class="card inset">
-              <h3>Daily overview</h3>
-              <div id="weather-output" class="list"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="notes" class="tab-panel">
-          <label>
-            Trip notes
-            <textarea id="trip-notes" rows="8" placeholder="Weather, fishing, camps, lessons learned..."></textarea>
-          </label>
-        </div>
+        <h3>Route segmentation</h3>
+        <button id="auto-segment" class="ghost">Auto-suggest segments</button>
+        <div id="segment-list" class="list"></div>
+      </div>
+      <div class="card">
+        <h3>Elevation profile</h3>
+        <canvas id="elevation-canvas" width="900" height="240"></canvas>
+        <p id="elevation-meta" class="muted"></p>
       </div>
     </section>
 
-    <section id="profiles" class="section">
-      <div class="grid two">
-        <div class="card">
-          <h2>People</h2>
-          <div id="profile-list" class="profile-list"></div>
-          <button id="add-person" class="primary">Add person</button>
+    <section id="gear" class="panel">
+      <div class="card">
+        <h3>Gear items</h3>
+        <form id="gear-form" class="inline-form">
+          <input name="name" placeholder="Dry suit" required />
+          <input name="weight" type="number" step="0.1" placeholder="kg" required />
+          <select name="mode">
+            <option value="both">Both</option>
+            <option value="backpack">Backpack only</option>
+            <option value="raft">Raft only</option>
+          </select>
+          <label><input type="checkbox" name="critical" /> Critical</label>
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <div id="gear-list"></div>
+      </div>
+      <div class="card" id="load-output"></div>
+    </section>
+
+    <section id="weather" class="panel">
+      <div class="card">
+        <h3>Weather forecast (Yr)</h3>
+        <div class="inline-form">
+          <input id="weather-lat" type="number" step="0.0001" placeholder="Latitude" />
+          <input id="weather-lon" type="number" step="0.0001" placeholder="Longitude" />
+          <button id="fetch-weather" class="primary">Fetch</button>
         </div>
-        <div class="card">
-          <h2 id="profile-title">Select a profile</h2>
-          <div id="profile-editor" class="profile-editor"></div>
-        </div>
+        <label>Timeline (<span id="weather-hour-label">0</span>h)
+          <input id="weather-slider" type="range" min="0" max="23" value="0" />
+        </label>
+        <div id="weather-now" class="list"></div>
+        <div id="weather-insights" class="alerts"></div>
       </div>
     </section>
 
-    <section id="about" class="section">
+    <section id="notes" class="panel">
       <div class="card">
-        <h2>Workflow</h2>
-        <ol class="list">
-          <li>Create a trip and set dates.</li>
-          <li>Upload a GPX to analyze portages and slopes.</li>
-          <li>Select participants to copy their default gear.</li>
-          <li>Adjust packing lists, weights, and weather.</li>
-          <li>Add notes after the trip to reuse later.</li>
-        </ol>
-        <p class="muted">Everything is stored locally in your browser so you can reuse it on the next trip.</p>
+        <h3>Structured notes</h3>
+        <form id="note-form" class="inline-form">
+          <select name="tag">
+            <option value="hazard">hazard</option>
+            <option value="campsite">campsite</option>
+            <option value="exit point">exit point</option>
+            <option value="logistics">logistics</option>
+          </select>
+          <input name="text" placeholder="Bridge is broken - use north bank" required />
+          <label><input name="pin" type="checkbox" /> Pin at map center</label>
+          <button class="primary" type="submit">Add note</button>
+        </form>
+        <div id="notes-list" class="list"></div>
       </div>
     </section>
   </main>
 
-  <template id="gear-row-template">
-    <tr>
-      <td><input type="text" data-field="category" /></td>
-      <td><input type="text" data-field="name" /></td>
-      <td><input type="number" min="1" data-field="quantity" /></td>
-      <td><input type="number" step="1" min="0" data-field="weight" /></td>
-      <td><input type="checkbox" data-field="perDay" /></td>
-      <td><input type="checkbox" data-field="included" /></td>
-      <td><input type="checkbox" data-field="packed" /></td>
-      <td><button class="ghost" data-action="remove">Remove</button></td>
-    </tr>
-  </template>
+  <aside id="summary-panel" class="summary-panel">
+    <button id="summary-toggle" class="primary">Trip Summary</button>
+    <div class="summary-content" id="summary-content"></div>
+  </aside>
 
-  <template id="profile-gear-template">
-    <tr>
-      <td><input type="text" data-field="category" /></td>
-      <td><input type="text" data-field="name" /></td>
-      <td><input type="number" min="1" data-field="quantity" /></td>
-      <td><input type="number" step="1" min="0" data-field="weight" /></td>
-      <td><input type="checkbox" data-field="perDay" /></td>
-      <td><input type="checkbox" data-field="included" /></td>
-      <td><button class="ghost" data-action="remove">Remove</button></td>
-    </tr>
-  </template>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-  <script src="app.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

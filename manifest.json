@@ -1,10 +1,12 @@
 {
-  "name": "Packraft Dashboard",
-  "short_name": "Packraft",
-  "start_url": ".",
+  "name": "Nordic Packraft Planner",
+  "short_name": "Packraft Pro",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f172a",
+  "background_color": "#07111f",
+  "theme_color": "#0b1220",
+  "description": "Offline-first expedition planning PWA for Nordic packrafting.",
   "icons": [
     {
       "src": "icons/icon.svg",
